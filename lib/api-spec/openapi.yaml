@@ -1,0 +1,1799 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Sankara Fellowship Exam System API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: users
+    description: Staff user management
+  - name: programs
+    description: Fellowship programs
+  - name: candidates
+    description: Candidate management
+  - name: exams
+    description: Exam management
+  - name: questions
+    description: Question bank
+  - name: sessions
+    description: Student exam sessions
+  - name: proctoring
+    description: Proctoring alerts and screenshots
+  - name: interviews
+    description: Interview panels and marks
+  - name: rankings
+    description: Rankings and results
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login (staff or student)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current session user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionUser"
+        "401":
+          description: Not authenticated
+
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change password (required on first login)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordBody"
+      responses:
+        "200":
+          description: Password changed
+        "400":
+          description: Invalid request
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all staff users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/User"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a staff user (Super Admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateUserBody"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get a user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete user
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /users/{id}/reset-password:
+    post:
+      operationId: resetUserPassword
+      tags: [users]
+      summary: Reset user password (Super Admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResetPasswordBody"
+      responses:
+        "200":
+          description: Password reset
+
+  /programs:
+    get:
+      operationId: listPrograms
+      tags: [programs]
+      summary: List all fellowship programs
+      responses:
+        "200":
+          description: Programs list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Program"
+    post:
+      operationId: createProgram
+      tags: [programs]
+      summary: Create a program
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProgramBody"
+      responses:
+        "201":
+          description: Created program
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+
+  /programs/{id}:
+    patch:
+      operationId: updateProgram
+      tags: [programs]
+      summary: Update a program
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProgramBody"
+      responses:
+        "200":
+          description: Updated program
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Program"
+    delete:
+      operationId: deleteProgram
+      tags: [programs]
+      summary: Delete a program
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /candidates:
+    get:
+      operationId: listCandidates
+      tags: [candidates]
+      summary: List candidates
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: ["string", "null"]
+        - name: programId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Candidates list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Candidate"
+    post:
+      operationId: createCandidate
+      tags: [candidates]
+      summary: Manually create a candidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCandidateBody"
+      responses:
+        "201":
+          description: Candidate created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/sync:
+    post:
+      operationId: syncCandidates
+      tags: [candidates]
+      summary: Sync candidates from Google Sheets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncCandidatesBody"
+      responses:
+        "200":
+          description: Sync result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncResult"
+
+  /candidates/{id}:
+    get:
+      operationId: getCandidate
+      tags: [candidates]
+      summary: Get candidate details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Candidate details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/{id}/approve:
+    post:
+      operationId: approveCandidate
+      tags: [candidates]
+      summary: Approve candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Candidate approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/{id}/reject:
+    post:
+      operationId: rejectCandidate
+      tags: [candidates]
+      summary: Reject candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RejectCandidateBody"
+      responses:
+        "200":
+          description: Candidate rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/{id}/upload-psychometric:
+    post:
+      operationId: uploadPsychometric
+      tags: [candidates]
+      summary: Upload psychometric PDF link for candidate
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadPsychometricBody"
+      responses:
+        "200":
+          description: Psychometric uploaded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Candidate"
+
+  /candidates/stats:
+    get:
+      operationId: getCandidateStats
+      tags: [candidates]
+      summary: Get candidate statistics summary
+      responses:
+        "200":
+          description: Candidate stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CandidateStats"
+
+  /exams:
+    get:
+      operationId: listExams
+      tags: [exams]
+      summary: List all exams
+      responses:
+        "200":
+          description: Exams list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Exam"
+    post:
+      operationId: createExam
+      tags: [exams]
+      summary: Create an exam
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateExamBody"
+      responses:
+        "201":
+          description: Exam created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+
+  /exams/{id}:
+    get:
+      operationId: getExam
+      tags: [exams]
+      summary: Get exam by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exam details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+    patch:
+      operationId: updateExam
+      tags: [exams]
+      summary: Update exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateExamBody"
+      responses:
+        "200":
+          description: Updated exam
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Exam"
+    delete:
+      operationId: deleteExam
+      tags: [exams]
+      summary: Delete exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /exams/{id}/assign-candidates:
+    post:
+      operationId: assignCandidatesToExam
+      tags: [exams]
+      summary: Assign candidates to an exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignCandidatesBody"
+      responses:
+        "200":
+          description: Candidates assigned
+
+  /exams/{id}/candidates:
+    get:
+      operationId: getExamCandidates
+      tags: [exams]
+      summary: Get candidates assigned to an exam
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Exam candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExamCandidate"
+
+  /questions:
+    get:
+      operationId: listQuestions
+      tags: [questions]
+      summary: List questions for an exam
+      parameters:
+        - name: examId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Questions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Question"
+    post:
+      operationId: createQuestion
+      tags: [questions]
+      summary: Add a question
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuestionBody"
+      responses:
+        "201":
+          description: Question created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+
+  /questions/{id}:
+    patch:
+      operationId: updateQuestion
+      tags: [questions]
+      summary: Update a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuestionBody"
+      responses:
+        "200":
+          description: Updated question
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Question"
+    delete:
+      operationId: deleteQuestion
+      tags: [questions]
+      summary: Delete a question
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /sessions/start:
+    post:
+      operationId: startExamSession
+      tags: [sessions]
+      summary: Start exam session for student
+      responses:
+        "200":
+          description: Exam session started with shuffled questions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ExamSession"
+        "403":
+          description: Not allowed or already submitted
+
+  /sessions/submit:
+    post:
+      operationId: submitExamSession
+      tags: [sessions]
+      summary: Submit exam answers
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubmitExamBody"
+      responses:
+        "200":
+          description: Exam submitted
+
+  /sessions/status:
+    get:
+      operationId: getSessionStatus
+      tags: [sessions]
+      summary: Get current student session status
+      responses:
+        "200":
+          description: Session status
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SessionStatus"
+
+  /sessions/all:
+    get:
+      operationId: listAllSessions
+      tags: [sessions]
+      summary: List all exam sessions (coordinator view)
+      parameters:
+        - name: examId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Sessions list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ExamSessionSummary"
+
+  /proctoring/alert:
+    post:
+      operationId: createProctoringAlert
+      tags: [proctoring]
+      summary: Log a proctoring event (tab switch / fullscreen exit)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAlertBody"
+      responses:
+        "201":
+          description: Alert logged
+
+  /proctoring/screenshot:
+    post:
+      operationId: uploadScreenshot
+      tags: [proctoring]
+      summary: Upload a proctoring screenshot (base64)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UploadScreenshotBody"
+      responses:
+        "201":
+          description: Screenshot saved
+
+  /proctoring/alerts:
+    get:
+      operationId: listProctoringAlerts
+      tags: [proctoring]
+      summary: List proctoring alerts for an exam
+      parameters:
+        - name: examId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: candidateId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Alerts list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ProctoringAlert"
+
+  /proctoring/screenshots:
+    get:
+      operationId: listScreenshots
+      tags: [proctoring]
+      summary: List screenshots for a candidate
+      parameters:
+        - name: candidateId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Screenshots list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Screenshot"
+
+  /interviews/panels:
+    get:
+      operationId: listInterviewPanels
+      tags: [interviews]
+      summary: List interview panels
+      parameters:
+        - name: programId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Panels list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InterviewPanel"
+    post:
+      operationId: createInterviewPanel
+      tags: [interviews]
+      summary: Create an interview panel
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePanelBody"
+      responses:
+        "201":
+          description: Panel created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewPanel"
+
+  /interviews/panels/{id}:
+    patch:
+      operationId: updateInterviewPanel
+      tags: [interviews]
+      summary: Update an interview panel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePanelBody"
+      responses:
+        "200":
+          description: Panel updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewPanel"
+    delete:
+      operationId: deleteInterviewPanel
+      tags: [interviews]
+      summary: Delete an interview panel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /interviews/panels/{id}/assign:
+    post:
+      operationId: assignCandidatesToPanel
+      tags: [interviews]
+      summary: Randomly assign candidates to panel
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssignPanelBody"
+      responses:
+        "200":
+          description: Candidates assigned
+
+  /interviews/marks:
+    get:
+      operationId: listInterviewMarks
+      tags: [interviews]
+      summary: List interview marks (doctor view)
+      parameters:
+        - name: panelId
+          in: query
+          schema:
+            type: ["integer", "null"]
+        - name: candidateId
+          in: query
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Marks list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InterviewMark"
+    post:
+      operationId: createInterviewMark
+      tags: [interviews]
+      summary: Enter interview marks for a candidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMarkBody"
+      responses:
+        "201":
+          description: Mark created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewMark"
+    put:
+      operationId: upsertInterviewMark
+      tags: [interviews]
+      summary: Upsert interview mark
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMarkBody"
+      responses:
+        "200":
+          description: Mark upserted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InterviewMark"
+
+  /interviews/my-candidates:
+    get:
+      operationId: getDoctorCandidates
+      tags: [interviews]
+      summary: Get candidates assigned to the logged-in doctor
+      responses:
+        "200":
+          description: Assigned candidates
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DoctorCandidate"
+
+  /rankings:
+    get:
+      operationId: listRankings
+      tags: [rankings]
+      summary: Get rankings for a program
+      parameters:
+        - name: programId
+          in: query
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rankings list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CandidateRank"
+
+  /rankings/generate:
+    post:
+      operationId: generateRankings
+      tags: [rankings]
+      summary: Generate rankings for a program
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateRankingsBody"
+      responses:
+        "200":
+          description: Rankings generated
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CandidateRank"
+
+  /rankings/allocate-seat:
+    post:
+      operationId: allocateSeat
+      tags: [rankings]
+      summary: Allocate seat to a candidate
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AllocateSeatBody"
+      responses:
+        "200":
+          description: Seat allocated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CandidateRank"
+
+  /rankings/offer-letter/{candidateId}:
+    get:
+      operationId: getOfferLetter
+      tags: [rankings]
+      summary: Get offer letter data for a candidate
+      parameters:
+        - name: candidateId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Offer letter data
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OfferLetter"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    LoginBody:
+      type: object
+      properties:
+        identifier:
+          type: string
+          description: Email (staff) or registration number (student)
+        password:
+          type: string
+        userType:
+          type: string
+          enum: [staff, student]
+      required: [identifier, password, userType]
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/SessionUser"
+        requiresPasswordChange:
+          type: boolean
+      required: [user, requiresPasswordChange]
+
+    SessionUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        role:
+          type: string
+          enum: [super_admin, admin, doctor, student]
+        registrationNumber:
+          type: ["string", "null"]
+        requiresPasswordChange:
+          type: boolean
+      required: [id, name, role, requiresPasswordChange]
+
+    ChangePasswordBody:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+      required: [currentPassword, newPassword]
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        salutation:
+          type: ["string", "null"]
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, admin, doctor]
+        isActive:
+          type: boolean
+        requiresPasswordChange:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, name, email, role, isActive, requiresPasswordChange, createdAt]
+
+    CreateUserBody:
+      type: object
+      properties:
+        salutation:
+          type: ["string", "null"]
+        name:
+          type: string
+        email:
+          type: string
+        role:
+          type: string
+          enum: [super_admin, admin, doctor]
+        password:
+          type: string
+      required: [name, email, role, password]
+
+    UpdateUserBody:
+      type: object
+      properties:
+        salutation:
+          type: ["string", "null"]
+        name:
+          type: ["string", "null"]
+        email:
+          type: ["string", "null"]
+        role:
+          type: ["string", "null"]
+        isActive:
+          type: ["boolean", "null"]
+
+    ResetPasswordBody:
+      type: object
+      properties:
+        newPassword:
+          type: string
+      required: [newPassword]
+
+    Program:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        seats:
+          type: integer
+        isActive:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, name, seats, isActive, createdAt]
+
+    CreateProgramBody:
+      type: object
+      properties:
+        name:
+          type: string
+        description:
+          type: ["string", "null"]
+        seats:
+          type: integer
+      required: [name, seats]
+
+    Candidate:
+      type: object
+      properties:
+        id:
+          type: integer
+        registrationNumber:
+          type: string
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        programIds:
+          type: array
+          items:
+            type: integer
+        programNames:
+          type: array
+          items:
+            type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        rejectionReason:
+          type: ["string", "null"]
+        documentsLink:
+          type: ["string", "null"]
+        psychometricPdfUrl:
+          type: ["string", "null"]
+        googleSheetRow:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, registrationNumber, name, status, programIds, programNames, createdAt]
+
+    CreateCandidateBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        programIds:
+          type: array
+          items:
+            type: integer
+        documentsLink:
+          type: ["string", "null"]
+      required: [name, programIds]
+
+    SyncCandidatesBody:
+      type: object
+      properties:
+        spreadsheetId:
+          type: string
+        sheetName:
+          type: string
+      required: [spreadsheetId]
+
+    SyncResult:
+      type: object
+      properties:
+        synced:
+          type: integer
+        skipped:
+          type: integer
+        errors:
+          type: array
+          items:
+            type: string
+      required: [synced, skipped, errors]
+
+    RejectCandidateBody:
+      type: object
+      properties:
+        reason:
+          type: ["string", "null"]
+
+    UploadPsychometricBody:
+      type: object
+      properties:
+        pdfUrl:
+          type: string
+      required: [pdfUrl]
+
+    CandidateStats:
+      type: object
+      properties:
+        total:
+          type: integer
+        pending:
+          type: integer
+        approved:
+          type: integer
+        rejected:
+          type: integer
+        byProgram:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProgramCount"
+      required: [total, pending, approved, rejected, byProgram]
+
+    ProgramCount:
+      type: object
+      properties:
+        programId:
+          type: integer
+        programName:
+          type: string
+        count:
+          type: integer
+      required: [programId, programName, count]
+
+    Exam:
+      type: object
+      properties:
+        id:
+          type: integer
+        programId:
+          type: integer
+        programName:
+          type: string
+        title:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+        durationMinutes:
+          type: integer
+        classroom:
+          type: ["string", "null"]
+        batch:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [draft, scheduled, ongoing, completed]
+        questionCount:
+          type: integer
+        candidateCount:
+          type: integer
+        createdAt:
+          type: string
+      required: [id, programId, programName, title, date, startTime, durationMinutes, status, questionCount, candidateCount, createdAt]
+
+    CreateExamBody:
+      type: object
+      properties:
+        programId:
+          type: integer
+        title:
+          type: string
+        date:
+          type: string
+        startTime:
+          type: string
+        durationMinutes:
+          type: integer
+        classroom:
+          type: ["string", "null"]
+        batch:
+          type: ["string", "null"]
+      required: [programId, title, date, startTime, durationMinutes]
+
+    UpdateExamBody:
+      type: object
+      properties:
+        title:
+          type: ["string", "null"]
+        date:
+          type: ["string", "null"]
+        startTime:
+          type: ["string", "null"]
+        durationMinutes:
+          type: ["integer", "null"]
+        classroom:
+          type: ["string", "null"]
+        batch:
+          type: ["string", "null"]
+        status:
+          type: ["string", "null"]
+
+    AssignCandidatesBody:
+      type: object
+      properties:
+        candidateIds:
+          type: array
+          items:
+            type: integer
+      required: [candidateIds]
+
+    ExamCandidate:
+      type: object
+      properties:
+        candidateId:
+          type: integer
+        registrationNumber:
+          type: string
+        name:
+          type: string
+        status:
+          type: string
+          enum: [assigned, started, submitted, absent]
+        password:
+          type: string
+        submittedAt:
+          type: ["string", "null"]
+      required: [candidateId, registrationNumber, name, status, password]
+
+    Question:
+      type: object
+      properties:
+        id:
+          type: integer
+        examId:
+          type: integer
+        text:
+          type: string
+        optionA:
+          type: string
+        optionB:
+          type: string
+        optionC:
+          type: string
+        optionD:
+          type: string
+        correctOption:
+          type: string
+          enum: [A, B, C, D]
+        marks:
+          type: integer
+        order:
+          type: integer
+      required: [id, examId, text, optionA, optionB, optionC, optionD, correctOption, marks, order]
+
+    CreateQuestionBody:
+      type: object
+      properties:
+        examId:
+          type: integer
+        text:
+          type: string
+        optionA:
+          type: string
+        optionB:
+          type: string
+        optionC:
+          type: string
+        optionD:
+          type: string
+        correctOption:
+          type: string
+          enum: [A, B, C, D]
+        marks:
+          type: integer
+      required: [examId, text, optionA, optionB, optionC, optionD, correctOption, marks]
+
+    UpdateQuestionBody:
+      type: object
+      properties:
+        text:
+          type: ["string", "null"]
+        optionA:
+          type: ["string", "null"]
+        optionB:
+          type: ["string", "null"]
+        optionC:
+          type: ["string", "null"]
+        optionD:
+          type: ["string", "null"]
+        correctOption:
+          type: ["string", "null"]
+        marks:
+          type: ["integer", "null"]
+
+    ExamSession:
+      type: object
+      properties:
+        sessionId:
+          type: integer
+        examId:
+          type: integer
+        durationMinutes:
+          type: integer
+        startedAt:
+          type: string
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionQuestion"
+      required: [sessionId, examId, durationMinutes, startedAt, questions]
+
+    SessionQuestion:
+      type: object
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        optionA:
+          type: string
+        optionB:
+          type: string
+        optionC:
+          type: string
+        optionD:
+          type: string
+        marks:
+          type: integer
+        order:
+          type: integer
+      required: [id, text, optionA, optionB, optionC, optionD, marks, order]
+
+    SubmitExamBody:
+      type: object
+      properties:
+        answers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Answer"
+      required: [answers]
+
+    Answer:
+      type: object
+      properties:
+        questionId:
+          type: integer
+        selectedOption:
+          type: ["string", "null"]
+          description: A, B, C, D or null if unanswered
+      required: [questionId]
+
+    SessionStatus:
+      type: object
+      properties:
+        hasActiveSession:
+          type: boolean
+        hasSubmitted:
+          type: boolean
+        sessionId:
+          type: ["integer", "null"]
+        examId:
+          type: ["integer", "null"]
+        startedAt:
+          type: ["string", "null"]
+        durationMinutes:
+          type: ["integer", "null"]
+      required: [hasActiveSession, hasSubmitted]
+
+    ExamSessionSummary:
+      type: object
+      properties:
+        sessionId:
+          type: integer
+        candidateId:
+          type: integer
+        candidateName:
+          type: string
+        registrationNumber:
+          type: string
+        examId:
+          type: integer
+        examTitle:
+          type: string
+        status:
+          type: string
+          enum: [active, submitted, auto_submitted]
+        score:
+          type: ["integer", "null"]
+        totalMarks:
+          type: ["integer", "null"]
+        alertCount:
+          type: integer
+        startedAt:
+          type: string
+        submittedAt:
+          type: ["string", "null"]
+      required: [sessionId, candidateId, candidateName, registrationNumber, examId, examTitle, status, alertCount, startedAt]
+
+    CreateAlertBody:
+      type: object
+      properties:
+        eventType:
+          type: string
+          enum: [tab_switch, fullscreen_exit, copy_attempt, paste_attempt]
+      required: [eventType]
+
+    UploadScreenshotBody:
+      type: object
+      properties:
+        imageBase64:
+          type: string
+      required: [imageBase64]
+
+    ProctoringAlert:
+      type: object
+      properties:
+        id:
+          type: integer
+        candidateId:
+          type: integer
+        candidateName:
+          type: string
+        examId:
+          type: integer
+        eventType:
+          type: string
+        timestamp:
+          type: string
+      required: [id, candidateId, candidateName, examId, eventType, timestamp]
+
+    Screenshot:
+      type: object
+      properties:
+        id:
+          type: integer
+        candidateId:
+          type: integer
+        imageUrl:
+          type: string
+        capturedAt:
+          type: string
+      required: [id, candidateId, imageUrl, capturedAt]
+
+    InterviewPanel:
+      type: object
+      properties:
+        id:
+          type: integer
+        programId:
+          type: integer
+        programName:
+          type: string
+        name:
+          type: string
+        doctorIds:
+          type: array
+          items:
+            type: integer
+        doctorNames:
+          type: array
+          items:
+            type: string
+        candidateCount:
+          type: integer
+        status:
+          type: string
+          enum: [free, busy, done]
+        createdAt:
+          type: string
+      required: [id, programId, programName, name, doctorIds, doctorNames, candidateCount, status, createdAt]
+
+    CreatePanelBody:
+      type: object
+      properties:
+        programId:
+          type: integer
+        name:
+          type: string
+        doctorIds:
+          type: array
+          items:
+            type: integer
+      required: [programId, name, doctorIds]
+
+    UpdatePanelBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        doctorIds:
+          type: array
+          items:
+            type: integer
+        status:
+          type: ["string", "null"]
+
+    AssignPanelBody:
+      type: object
+      properties:
+        candidateIds:
+          type: array
+          items:
+            type: integer
+      required: [candidateIds]
+
+    InterviewMark:
+      type: object
+      properties:
+        id:
+          type: integer
+        panelId:
+          type: integer
+        candidateId:
+          type: integer
+        doctorId:
+          type: integer
+        doctorName:
+          type: string
+        marks:
+          type: number
+        remarks:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, panelId, candidateId, doctorId, doctorName, marks, createdAt]
+
+    CreateMarkBody:
+      type: object
+      properties:
+        panelId:
+          type: integer
+        candidateId:
+          type: integer
+        marks:
+          type: number
+        remarks:
+          type: ["string", "null"]
+      required: [panelId, candidateId, marks]
+
+    DoctorCandidate:
+      type: object
+      properties:
+        candidateId:
+          type: integer
+        name:
+          type: string
+        registrationNumber:
+          type: string
+        programName:
+          type: string
+        panelId:
+          type: integer
+        panelName:
+          type: string
+        documentsLink:
+          type: ["string", "null"]
+        psychometricPdfUrl:
+          type: ["string", "null"]
+        marksGiven:
+          type: ["number", "null"]
+        remarks:
+          type: ["string", "null"]
+      required: [candidateId, name, registrationNumber, programName, panelId, panelName]
+
+    CandidateRank:
+      type: object
+      properties:
+        rank:
+          type: integer
+        candidateId:
+          type: integer
+        name:
+          type: string
+        registrationNumber:
+          type: string
+        programId:
+          type: integer
+        programName:
+          type: string
+        mcqScore:
+          type: ["number", "null"]
+        interviewScore:
+          type: ["number", "null"]
+        totalScore:
+          type: ["number", "null"]
+        seatAllocated:
+          type: boolean
+        offerLetterIssued:
+          type: boolean
+      required: [rank, candidateId, name, registrationNumber, programId, programName, seatAllocated, offerLetterIssued]
+
+    GenerateRankingsBody:
+      type: object
+      properties:
+        programId:
+          type: integer
+        examId:
+          type: integer
+      required: [programId, examId]
+
+    AllocateSeatBody:
+      type: object
+      properties:
+        candidateId:
+          type: integer
+        programId:
+          type: integer
+      required: [candidateId, programId]
+
+    OfferLetter:
+      type: object
+      properties:
+        candidateId:
+          type: integer
+        name:
+          type: string
+        registrationNumber:
+          type: string
+        programName:
+          type: string
+        rank:
+          type: integer
+        mcqScore:
+          type: ["number", "null"]
+        interviewScore:
+          type: ["number", "null"]
+        totalScore:
+          type: ["number", "null"]
+        issuedAt:
+          type: string
+      required: [candidateId, name, registrationNumber, programName, rank, issuedAt]

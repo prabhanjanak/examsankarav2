@@ -1,0 +1,396 @@
+PROJECT OVERVIEW – SANKARA FELLOWSHIP EXAM SYSTEM (VERSION 1 - FINAL DETAILED SPECIFICATION)
+
+This is an EXISTING full-stack web application that must be MODIFIED (not rebuilt) to match the exact real-world fellowship entrance process followed at Sankara Eye Hospital.
+
+This document contains COMPLETE business logic, system behavior, and meeting decisions. It must be treated as the SINGLE SOURCE OF TRUTH.
+
+---
+
+🔷 1. CORE OBJECTIVE
+
+Build a centralized, secure, and controlled system to manage:
+
+* Candidate intake (via Google Forms)
+* MCQ exam conduction
+* Interview evaluation
+* Ranking
+* Seat allocation
+
+The system is NOT a generic exam platform. It is a **controlled hospital-based selection system**.
+
+---
+
+🔷 2. HIGH-LEVEL WORKFLOW (REAL PROCESS)
+
+STEP 1: Candidate applies via Google Form
+STEP 2: Data is fetched into system (Google Sheets API)
+STEP 3: Admin reviews application
+STEP 4: Admin APPROVES or REJECTS candidate
+STEP 5: Approved candidates are scheduled for exam
+STEP 6: Candidate comes physically to Bangalore
+STEP 7: MCQ exam conducted (morning)
+STEP 8: Psychometric + Interview (same day)
+STEP 9: Scores consolidated
+STEP 10: Ranking generated
+STEP 11: Seat allocation done
+STEP 12: Offer letter issued
+
+---
+
+🔷 3. CRITICAL BUSINESS RULES
+
+* ALL exams happen ONLY in Bangalore
+
+* Candidates bring their own laptops
+
+* Exam access ONLY inside hospital network
+
+* NO remote exam allowed
+
+* Students DO NOT:
+
+  * Register in system
+  * Use email login
+  * View marks
+
+* Students ONLY:
+
+  * Login
+  * Write exam
+
+---
+
+🔷 4. USER ROLES (STRICT ACCESS CONTROL)
+
+1. SUPER ADMIN
+
+   * Create staff users
+   * Reset passwords
+   * Full system control
+
+2. ADMIN / EXAM COORDINATOR
+
+   * Sync Google Form data
+   * Approve/reject candidates
+   * Create exams
+   * Assign students
+   * Upload questions
+   * Monitor exam
+
+3. DOCTOR (INTERVIEW PANEL)
+
+   * View assigned candidates
+   * View candidate application
+   * Enter marks (1–10)
+   * Add remarks
+
+4. STUDENT
+
+   * Login using Reg No
+   * Write exam ONLY
+
+---
+
+🔷 5. APPLICATION SYSTEM (V1 SIMPLIFIED)
+
+* Application is OUTSIDE system (Google Forms)
+* System MUST:
+
+  * Fetch data from Google Sheets
+  * Store in database
+
+Fields include:
+
+* Name
+* Program selected
+* Documents (links)
+* Contact info
+
+ADMIN ACTION:
+
+* Approve / Reject
+
+Only APPROVED candidates proceed
+
+---
+
+🔷 6. PROGRAM-BASED STRUCTURE
+
+IMPORTANT:
+
+* DO NOT use "Specialities"
+* Use "Programs"
+
+Examples:
+
+* Retina
+* Anterior Segment
+
+Rules:
+
+* Each program = separate exam
+* Each program = separate interview
+* Each program = separate ranking
+
+Candidate can select MULTIPLE programs
+
+---
+
+🔷 7. EXAM SYSTEM (MCQ)
+
+* ~50 questions
+* Same questions for all
+* RANDOM order per student
+
+RULES:
+
+* Timer enforced
+* Auto submit
+* NO re-entry
+* NO back navigation
+
+EXAM TIME:
+
+* Typically morning (e.g., 9 AM)
+
+---
+
+🔷 8. EXAM SECURITY
+
+Must implement:
+
+* Fullscreen enforcement
+
+* Tab switch detection
+
+* Disable:
+
+  * Right-click
+  * Copy/paste
+
+* Session expiry after submission
+
+---
+
+🔷 9. SCREEN MONITORING (PROCTORING LITE)
+
+* Capture screenshot every 3–5 seconds
+* Send to backend
+* Store per student
+
+Coordinator dashboard:
+
+* View screenshots
+
+---
+
+🔷 10. ALERT SYSTEM
+
+Track events:
+
+* Tab switch
+* Fullscreen exit
+
+Store:
+
+* candidate_id
+* timestamp
+* event_type
+
+NO auto disqualification
+
+---
+
+🔷 11. STUDENT LOGIN SYSTEM
+
+Students login using:
+
+* Registration Number (6 digit)
+* Password
+
+Password given:
+
+* At exam center
+
+NO email login for students
+
+---
+
+🔷 12. EXAM SETUP (COORDINATOR)
+
+Coordinator defines:
+
+* Program
+* Date
+* Time
+* Duration
+* Classroom
+* Batch
+
+Student assignment UI must include:
+
+* Dropdown for batch
+* Dropdown for classroom
+
+---
+
+🔷 13. QUESTION MANAGEMENT
+
+Coordinator can:
+
+* Add questions
+* Edit questions
+* Delete questions
+
+IMPORTANT:
+
+* No fixed question bank required
+* Questions added per exam
+
+Randomization required
+
+---
+
+🔷 14. PSYCHOMETRIC SYSTEM
+
+* External system (NOT built here)
+* Candidate completes via link
+* PDF report generated
+
+System requirement:
+
+* Admin uploads PDF
+* Doctors VIEW only
+
+---
+
+🔷 15. INTERVIEW SYSTEM
+
+Structure:
+
+* Program-based panels
+* Each panel has 2 doctors
+
+LOGIC:
+
+* Candidates randomly distributed across panels
+
+Example:
+
+* 40 candidates
+* 4 panels
+  → 10 per panel
+
+Doctor dashboard:
+
+* See assigned candidates
+* View application
+* Enter marks
+
+---
+
+🔷 16. SCORING SYSTEM
+
+Each candidate has:
+
+* MCQ score
+* Psychometric reference
+* Interview score
+
+Interview score:
+
+* Average of panel doctors
+
+---
+
+🔷 17. RESULT SYSTEM
+
+IMPORTANT:
+
+Students MUST NOT see:
+
+* Marks
+* Answers
+* Evaluation
+
+Only final output:
+
+* Rank
+* Offer letter
+
+---
+
+🔷 18. DASHBOARD REQUIREMENTS
+
+Coordinator dashboard must show:
+
+* Candidate list
+* Exam status
+* Panel status (Free / Busy)
+* Monitoring feed
+
+Doctor dashboard must show:
+
+* Assigned candidates only
+
+---
+
+🔷 19. EMPLOYEE SYSTEM
+
+* Staff users created from employee database
+* Super admin assigns role
+
+Additional fields:
+
+* Email
+* Salutation
+
+---
+
+🔷 20. PASSWORD SYSTEM
+
+* Use bcrypt hashing
+* Force password change on first login
+* Only SUPER ADMIN can reset password
+
+---
+
+🔷 21. NETWORK CONTROL
+
+* Exam accessible ONLY inside hospital network
+* Restrict using IP validation
+
+---
+
+🔷 22. FINAL OUTPUT
+
+System must generate:
+
+* Rank list (program-wise)
+* Seat allocation
+* Offer letters
+
+---
+
+🔷 23. DEVELOPMENT INSTRUCTION
+
+* DO NOT rebuild project
+* MODIFY existing code
+* Keep structure intact
+* Focus on business logic accuracy
+
+---
+
+🔷 24. PRIORITY MODULES (BUILD ORDER)
+
+1. Google Form Sync
+2. Candidate Approval
+3. Student Login (Reg No)
+4. Exam System
+5. Question Randomization
+6. Interview Module
+7. Ranking System
+
+---
+
+END OF SPECIFICATION
